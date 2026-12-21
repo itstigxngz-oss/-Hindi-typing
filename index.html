@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>StenoType — SSC Hindi Typing Master</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #1e1f22;
+      --sub-alt: #2b2d31;
+      --main-color: #e2b714;
+      --caret-color: #e2b714;
+      --sub-color: #646669;
+      --text-color: #d1d0c5;
+      --correct-color: #646669;
+      --error-color: #f87171;
+      --error-bg: rgba(248, 113, 113, 0.16);
+      --font-mono: 'JetBrains Mono', 'Noto Sans Devanagari', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 16px;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    header {
+      width: 100%;
+      max-width: 1050px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 10px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text-color);
+      letter-spacing: -0.5px;
+    }
+
+    .logo span { color: var(--main-color); }
+
+    .badge {
+      font-size: 0.72rem;
+      background: var(--sub-alt);
+      color: var(--main-color);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sync-btn {
+      background: var(--sub-alt);
+      border: 1px solid #4a4d55;
+      color: var(--main-color);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sync-btn:hover {
+      border-color: var(--main-color);
+      background: rgba(226, 183, 20, 0.12);
+    }
+
+    .config-bar {
+      width: 100%;
+      max-width: 1050px;
+      background: var(--sub-alt);
+      border-radius: 10px;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .config-group { display: flex; align-items: center; gap: 4px; }
+
+    .divider {
+      width: 2px;
+      height: 18px;
+      background: #3f4147;
+      border-radius: 2px;
+      margin: 0 4px;
+    }
+
+    .cfg-btn {
+      background: transparent;
+      border: none;
+      color: var(--sub-color);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cfg-btn:hover { color: var(--text-color); }
+
+    .cfg-btn.active {
+      color: var(--main-color);
+      font-weight: 700;
+      background: rgba(226, 183, 20, 0.1);
+    }
+
+    main {
+      width: 100%;
+      max-width: 1050px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: auto 0;
+    }
+
+    .live-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--main-color);
+      padding: 0 6px;
+    }
+
+    .live-metrics {
+      display: flex;
+      gap: 22px;
+      font-size: 1rem;
+      color: var(--sub-color);
+    }
+
+    .live-metrics span strong { color: var(--text-color); }
+
+    .typing-wrapper {
+      position: relative;
+      width: 100%;
+      height: 168px;
+      overflow: hidden;
+      border-radius: 10px;
+      padding: 8px 6px;
+      cursor: text;
+    }
+
+    .words-container {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 10px 14px;
+      font-size: 1.65rem;
+      line-height: 1.65;
+      transition: transform 0.18s ease-out;
+    }
+
+    .word {
+      display: inline-flex;
+      position: relative;
+      border-bottom: 2px solid transparent;
+      padding-bottom: 1px;
+    }
+
+    .word.word-error { border-bottom-color: var(--error-color); }
+
+    .char {
+      color: var(--sub-color);
+      position: relative;
+      white-space: pre;
+    }
+
+    .char.correct,
+    .char.partial {
+      color: var(--sub-color);
+      background: transparent;
+      border-bottom: none;
+    }
+
+    .char.incorrect {
+      color: var(--error-color);
+      background: var(--error-bg);
+      border-radius: 3px;
+    }
+
+    .char.extra {
+      color: #b91c1c;
+      background: rgba(248, 113, 113, 0.22);
+      border-radius: 3px;
+    }
+
+    #caret {
+      position: absolute;
+      width: 2.5px;
+      height: 1.85rem;
+      background-color: var(--caret-color);
+      border-radius: 2px;
+      pointer-events: none;
+      transition: left 0.06s linear, top 0.1s ease-out;
+      animation: blink 1s infinite;
+      z-index: 10;
+    }
+
+    #caret.typing { animation: none; opacity: 1; }
+
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    #hidden-input {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .focus-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(30, 31, 34, 0.78);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-color);
+      font-size: 1rem;
+      gap: 8px;
+      border-radius: 10px;
+      z-index: 20;
+      transition: opacity 0.2s;
+    }
+
+    .focus-overlay.hidden { opacity: 0; pointer-events: none; }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .restart-btn {
+      background: var(--sub-alt);
+      color: var(--text-color);
+      border: 1px solid #3f4147;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+
+    .restart-btn:hover, .restart-btn:focus {
+      border-color: var(--main-color);
+      color: var(--main-color);
+      outline: none;
+    }
+
+    .results-card {
+      display: none;
+      background: var(--sub-alt);
+      border-radius: 14px;
+      padding: 28px;
+      width: 100%;
+      max-width: 850px;
+      margin: 0 auto;
+      border: 1px solid #3f4147;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .results-card.visible { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .stat-box {
+      background: var(--bg-color);
+      padding: 16px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .stat-label { font-size: 0.85rem; color: var(--sub-color); margin-bottom: 6px; }
+    .stat-value { font-size: 2.1rem; font-weight: 700; color: var(--main-color); }
+    .stat-value.good { color: #4ade80; }
+    .stat-value.bad { color: var(--error-color); }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--sub-alt);
+      padding: 22px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 350px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border: 1px solid #4a4d55;
+    }
+
+    .modal-row { display: flex; gap: 10px; }
+
+    .modal-field {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: var(--sub-color);
+    }
+
+    .modal-box input {
+      width: 100%;
+      background: var(--bg-color);
+      border: 1px solid #4a4d55;
+      color: var(--text-color);
+      padding: 10px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+    }
+
+    .shortcut-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--sub-color);
+      line-height: 1.6;
+    }
+
+    kbd {
+      background: var(--sub-alt);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--text-color);
+      border: 1px solid #3f4147;
+      font-size: 0.74rem;
+    }
+
+    @media (max-width: 680px) {
+      .words-container { font-size: 1.35rem; gap: 8px 10px; }
+      .typing-wrapper { height: 145px; }
+      .divider { display: none; }
+      .config-bar { gap: 6px; padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      ⌨️ Steno<span>Type</span>
+      <span class="badge" id="word-count-badge">1000 Hindi Heavy Words</span>
+    </div>
+    <div class="header-right">
+      <span style="font-size: 0.8rem; color: var(--sub-color);" id="keymap-status">
+        Mode: System / Gboard KB
+      </span>
+      <button class="sync-btn" id="sync-words-btn" title="इंटरनेट चालू होने पर इस बटन को दबाने से पुराने 1000 शब्द हमेशा के लिए हटेंगे और नए 1000 भारी हिंदी शब्द आएंगे">
+        🔄 Sync 1000 Heavy Words
+      </button>
+    </div>
+  </header>
+
+  <div class="config-bar" role="toolbar" aria-label="Hindi Typing Settings">
+    <!-- Both Keyboard Engines Preserved -->
+    <div class="config-group" id="engine-group">
+      <button class="cfg-btn" id="btn-inscript" data-engine="inscript">Inscript (Built-in)</button>
+      <button class="cfg-btn" id="btn-system" data-engine="system">System KB</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Punctuation & Numbers -->
+    <div class="config-group">
+      <button class="cfg-btn" id="toggle-punct">@ punctuation</button>
+      <button class="cfg-btn" id="toggle-num"># numbers</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Content Mode -->
+    <div class="config-group" id="mode-group">
+      <button class="cfg-btn" data-mode="words">words (1000)</button>
+      <button class="cfg-btn" data-mode="paragraph">paragraph</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Timer (Minutes & Seconds) -->
+    <div class="config-group" id="time-group">
+      <button class="cfg-btn" data-time="30">0:30</button>
+      <button class="cfg-btn" data-time="60">1:00</button>
+      <button class="cfg-btn" data-time="300">5:00</button>
+      <button class="cfg-btn" data-time="600">10:00</button>
+      <button class="cfg-btn" data-time="custom" id="btn-custom-time">custom</button>
+    </div>
+  </div>
+
+  <main>
+    <div id="test-area">
+      <div class="live-stats">
+        <div id="timer-display">00:30</div>
+        <div class="live-metrics">
+          <span>WPM: <strong id="live-wpm">0</strong></span>
+          <span>Acc: <strong id="live-acc">100%</strong></span>
+          <span>Err: <strong id="live-err">0</strong></span>
+        </div>
+      </div>
+
+      <div class="typing-wrapper" id="typing-wrapper">
+        <div class="focus-overlay hidden" id="focus-overlay">
+          <span>यहाँ क्लिक करें या कीबोर्ड से टाइप करना शुरू करें</span>
+        </div>
+        <div id="caret"></div>
+        <div class="words-container" id="words-container"></div>
+      </div>
+
+      <input type="text" id="hidden-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+
+      <div class="controls-row">
+        <button class="restart-btn" id="restart-btn" title="Restart Test (Tab + Enter)">
+          ↻ Restart Test
+        </button>
+      </div>
+    </div>
+
+    <div class="results-card" id="results-card">
+      <h2 style="margin-bottom: 18px; font-size: 1.25rem; color: var(--text-color);">टेस्ट परिणाम (Test Summary)</h2>
+      <div class="results-grid">
+        <div class="stat-box">
+          <div class="stat-label">Net WPM</div>
+          <div class="stat-value" id="res-wpm">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Accuracy</div>
+          <div class="stat-value good" id="res-acc">0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Errors</div>
+          <div class="stat-value bad" id="res-err">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Raw Characters</div>
+          <div class="stat-value" id="res-chars" style="font-size: 1.5rem; line-height: 2.1rem;">0/0</div>
+        </div>
+      </div>
+      <div style="text-align: center;">
+        <button class="restart-btn" id="next-test-btn">↻ अगला टेस्ट शुरू करें (Next Test)</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="shortcut-hint">
+    <div><kbd>Tab</kbd> + <kbd>Enter</kbd> — तुरंत रीस्टार्ट करें &nbsp;|&nbsp; केवल हिंदी (1000 Heavy Words) &nbsp;|&nbsp; Manual Sync</div>
+  </footer>
+
+  <!-- Custom Timer Modal -->
+  <div class="modal-backdrop" id="custom-modal">
+    <div class="modal-box">
+      <h3 style="font-size: 1rem;">Custom Timer सेट करें</h3>
+      <div class="modal-row">
+        <div class="modal-field">
+          <label for="custom-min-input">मिनट (Minutes)</label>
+          <input type="number" id="custom-min-input" min="0" max="60" value="20" />
+        </div>
+        <div class="modal-field">
+          <label for="custom-sec-input">सेकंड (Seconds)</label>
+          <input type="number" id="custom-sec-input" min="0" max="59" value="0" />
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button class="cfg-btn" id="cancel-custom">Cancel</button>
+        <button class="restart-btn" id="apply-custom" style="padding: 6px 14px;">Set Time</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. INITIAL 1000 HEAVY HINDI WORDS (SSC STENOGRAPHER LEVEL)
+    // ==========================================
+    const INITIAL_HINDI_RAW = `
+      अध्यक्ष महोदय सभापति उपसभापति संसद लोकसभा राज्यसभा विधानसभा विधानपरिषद मंत्रिमंडल प्रधानमंत्री राष्ट्रपति उपराष्ट्रपति राज्यपाल मुख्यमंत्री न्यायाधीश सर्वोच्च उच्चतम
+      संविधान संशोधन अनुच्छेद प्रस्तावना मौलिक अधिकार कर्तव्य नीतिनिर्देशक सिद्धांत संघीय लोकतांत्रिक गणराज्य संप्रभुता धर्मनिरपेक्ष समाजवाद समानता स्वतंत्रता बंधुत्व
+      अधिनियम विधेयक अध्यादेश नियम विनियम अधिसूचना परिपत्र आदेश निर्देश संकल्प प्रस्ताव अनुमोदन स्वीकृति कार्यान्वयन समीक्षा मूल्यांकन प्रतिवेदन विवरणिका राजपत्र
+      मंत्रालय विभाग निदेशालय सचिवालय आयोग परिषद प्राधिकरण निगम संस्थान प्रतिष्ठान समिति उपसमिति कार्यदल प्रतिनिधिमंडल शिष्टमंडल मुख्यालय क्षेत्रीय कार्यालय
+      प्रशासनिक सुशासन पारदर्शिता जवाबदेही उत्तरदायित्व कार्यकुशलता दक्षता निष्पक्षता ईमानदारी सत्यनिष्ठा कर्तव्यनिष्ठा अनुशासन समन्वय सहयोग संचालन नियंत्रण निरीक्षण
+      कर्मचारी अधिकारी पदाधिकारी कार्मिक अभियंता चिकित्सक प्राध्यापक अध्यापक शोधकर्ता वैज्ञानिक विशेषज्ञ सलाहकार लेखाकार निरीक्षक पर्यवेक्षक लिपिक आशुलिपिक टंकक
+      नियुक्ति चयन भर्ती पदोन्नति स्थानांतरण प्रतिनियुक्ति सेवानिवृत्ति वेतनमान भत्ता पेंशन ग्रेच्युटी अवकाश प्रशिक्षण कौशल दक्षता योग्यता पात्रता साक्षात्कार परीक्षा
+      आवेदन पंजीकरण सत्यापन प्रमाणीकरण दस्तावेज अभिलेख पत्रावली संचिका टिप्पणी प्रारूप मसौदा अनुबंध समझौता करार ज्ञापन घोषणापत्र शपथपत्र प्रमाणपत्र पहचानपत्र
+      आर्थिक अर्थव्यवस्था सकलघरेलू उत्पाद मुद्रास्फीति मंदी तेजी बजट राजकोषीय घाटा राजस्व व्यय आवंटन अनुदान सहायता ऋण ब्याज निवेश पूंजी विनिवेश निजीकरण उदारीकरण
+      करदाता आयकर सीमाशुल्क उत्पादशुल्क वस्तुएवंसेवाकर लेखापरीक्षा कोषागार बैंकिंग वित्तीय समावेशन रिजर्वबैंक मौद्रिक नीति विदेशीमुद्रा भंडार भुगतान संतुलन
+      व्यापार वाणिज्य आयात निर्यात उद्योग औद्योगिकीकरण विनिर्माण लघु मध्यम सूक्ष्म उद्यम स्टार्टअप नवाचार उद्यमिता विपणन आपूर्ति श्रृंखला बुनियादी आधुनिकीकरण
+      कृषि किसान फसल सिंचाई उर्वरक कीटनाशक बीज उत्पादन उत्पादकता न्यूनतम समर्थन मूल्य मंडी भंडारण खाद्य प्रसंस्करण पशुपालन दुग्ध मत्स्य बागवानी जैविक
+      ग्रामीण पंचायत ग्रामसभा जिलापरिषद नगरपालिका महानगरपालिका शहरीकरण स्मार्टसिटी आवास स्वच्छता पेयजल विद्युतीकरण सड़क राजमार्ग परिवहन रेलवे विमानन बंदरगाह
+      ऊर्जा नवीकरणीय सौर पवन जलविद्युत परमाणु कोयला पेट्रोलियम प्राकृतिक गैस संरक्षण दक्षता वितरण पारेषण आत्मनिर्भरता स्वदेशी अभियान डिजिटल साक्षरता
+      विज्ञान प्रौद्योगिकी अनुसंधान विकास अंतरिक्ष उपग्रह प्रक्षेपण यान संचार दूरसंचार इंटरनेट कृत्रिम बुद्धिमत्ता साइबर सुरक्षा डेटा गोपनीयता सॉफ्टवेयर हार्डवेयर उपकरण
+      शिक्षा साक्षरता प्राथमिक माध्यमिक उच्चतर विश्वविद्यालय महाविद्यालय पाठ्यक्रम अनुसंधान छात्रवृत्ति पुस्तकालय प्रयोगशाला खेलकूद युवा सशक्तिकरण नैतिक मूल्य
+      स्वास्थ्य चिकित्सा अस्पताल औषधि टीकाकरण पोषण स्वच्छता महामारी नियंत्रण रोगप्रतिरोधक क्षमता आयुर्वेद योग मानसिक स्वास्थ्य मातृशिशु कल्याण जीवनप्रत्याशा
+      पर्यावरण पारिस्थितिकी जलवायु परिवर्तन वैश्विक तापमान प्रदूषण वायु जल ध्वनि मृदा वनसंरक्षण वृक्षारोपण जैवविविधता वन्यजीव प्राकृतिक आपदा बाढ़ सूखा भूकंप राहत
+      सामाजिक न्याय कल्याण सशक्तिकरण महिला बाल वृद्ध दिव्यांग अल्पसंख्यक अनुसूचित जाति जनजाति पिछड़ावर्ग आरक्षण समानअवसर गरीबी उन्मूलन बेरोजगारी रोजगार गारंटी
+      राष्ट्रीय अंतरराष्ट्रीय विदेशनीति कूटनीति द्विपक्षीय बहुपक्षीय संधि शिखरसम्मेलन शांति सुरक्षा आतंकवाद सीमारक्षा सेना नौसेना वायुसेना अर्धसैनिक बल पुलिस
+      संस्कृति विरासत साहित्य कला संगीत नृत्य स्थापत्य परंपरा इतिहास भूगोल पर्यटन तीर्थयात्रा राष्ट्रीयएकता अखंडता सद्भावना सांप्रदायिक सौहार्द नागरिकता मतदाता निर्वाचन
+      आवश्यक महत्वपूर्ण अनिवार्य उपयुक्त पर्याप्त उपलब्ध संभावित अपेक्षित प्रस्तावित स्वीकृत लंबित विचाराधीन निर्धारित संचालित नियंत्रित प्रभावित विकसित विकासशील
+      प्रक्रिया प्रणाली पद्धति व्यवस्था संरचना संगठन योजना परियोजना कार्यक्रम अभियान पहल दृष्टिकोण विचारधारा अवधारणा सिद्धांत व्यवहार प्रयोग अनुभव परिणाम निष्कर्ष
+      समस्या चुनौती संकट बाधा कठिनाई अवरोध विलंब भ्रष्टाचार अनियमितता लापरवाही दुरुपयोग असमानता निरक्षरता कुपोषण पलायन विस्थापन अपराध हिंसा शोषण उत्पीड़न
+      समाधान निवारण सुधार पुनर्गठन विस्तार सुदृढ़ीकरण प्रोत्साहन समर्थन भागीदारी योगदान उपलब्धि सफलता प्रगति उन्नति समृद्धि कल्याण शांति स्थिरता विश्वास भविष्य
+      वर्तमान भूतकाल शताब्दी दशक वार्षिक अर्धवार्षिक त्रैमासिक मासिक पाक्षिक साप्ताहिक दैनिक तात्कालिक दीर्घकालिक अल्पकालिक क्रमिक निरंतर सतत व्यापक संपूर्ण
+      प्रत्यक्ष अप्रत्यक्ष औपचारिक अनौपचारिक वैधानिक संवैधानिक न्यायिक अर्धन्यायिक कार्यकारी विधायी वित्तीय तकनीकी वैज्ञानिक शैक्षणिक सांस्कृतिक ऐतिहासिक भौगोलिक
+      अत्यंत अत्यधिक पर्याप्त न्यूनतम अधिकतम लगभग करीब सामान्यतः विशेषतः मुख्यतः वस्तुतः अंततः परिणामस्वरूप फलस्वरूप तदनुसार इसकेअतिरिक्त इसकेबावजूद तथापि
+      उल्लेखनीय प्रशंसनीय सराहनीय चिंताजनक गंभीर संवेदनशील जटिल सरल स्पष्ट पारदर्शी प्रभावी प्रभावशाली रचनात्मक सकारात्मक नकारात्मक व्यावहारिक सैद्धांतिक प्रासंगिक
+      स्थापना गठन निर्माण सृजन संचालन निष्पादन प्रतिपादन विश्लेषण संश्लेषण परीक्षण निरीक्षण पर्यवेक्षण नियंत्रण नियमन निर्देशन मार्गदर्शन प्रशिक्षण शिक्षण प्रसारण
+      संबोधन वक्तव्य भाषण चर्चा परिचर्चा संवाद विचारविमर्श बहस तर्कवितर्क सहमति असहमति समर्थन विरोध आलोचना समीक्षा स्पष्टीकरण आश्वासन घोषणा संकल्प
+      जनता जनसाधारण नागरिक समाज समुदाय परिवार व्यक्ति युवावर्ग श्रमिक मजदूर कृषक व्यापारी उद्यमी बुद्धिजीवी पत्रकार लेखक कलाकार खिलाड़ी विद्यार्थी अध्यापक
+      अधिकारक्षेत्र कार्यक्षेत्र कार्यप्रणाली कार्यक्षमता कार्यदिवस कार्यकाल कार्यवाही कार्यसूची कार्ययोजना कार्यबल कार्यशाला कार्यसंस्कृति कार्यनिष्पादन कार्यभार
+      जनसंख्या जनगणना जनकल्याण जनस्वास्थ्य जनहित जनमत जनचेतना जनभागीदारी जनसंपर्क जनसुविधा जनप्रतिनिधि जनआंदोलन जनसंचार जनजीवन जनसांख्यिकी
+      न्यायपालिका कार्यपालिका विधायिका लोकपाल लोकायुक्त सतर्कता अन्वेषण ब्यूरो निर्वाचनआयोग वित्तआयोग योजनाआयोग मानवाधिकारआयोग महिलाआयोग पिछड़ावर्गआयोग
+      अभिव्यक्ति अभिप्रेरणा अभिभाषण अभिलेखन अभिवादन अभिशाप अभिषेक अभिसरण अभीष्ट अभ्यर्थी अभ्यासक्रम अभ्युदय अमरत्व अमानवीय अराजकता अवरोधक अवलोकन अवसंरचना अवसान अवहेलना
+      अव्यावहारिक असंतुलन असंतोष असफलता असमानता असहयोग असहाय असहिष्णुता असुविधा अस्तित्व अस्थायी अस्पष्टता अस्वस्थता अस्वीकृति अहंकार अहिंसा आकस्मिक आकांक्षा आक्रमण
+      आक्रामक आकर्षण आकलन आकस्मिकता आकाशवाणी आकृति आक्रोश आख्यान आगमन आचरण आचार्य आजीविका आज्ञाकारिता आडंबर आतंकित आत्मविश्वास आत्मसम्मान आत्मसमर्पण आत्मनिर्भर आत्मरक्षा
+      आत्मकथा आत्मचिंतन आत्मनिरीक्षण आत्मबल आत्मसंयम आत्मीयता आदर्शवाद आदिकाल आदिम आदिवासी आदेशानुसार आध्यात्मिक आधुनिकता आधुनिकीकरण आनंददायक आनुपातिक आनुवंशिक आनुषंगिक
+      आंतरिक आंदोलित आपदाग्रस्त आपराधिक आपातकाल आपसी आपूर्तिकर्ता आभार आभूषण आमंत्रण आमदनी आमूलचूल आयातित आयोजन आयोजक आराधना आरंभिक आरामदायक आरोपण आर्थिकी आलस्य आलेख
+      आलोचनात्मक आवरण आवंटन आवर्ती आवागमन आवासित आविष्कार आवेग आवेशित आश्रय आश्वासन आसक्ति आसान आस्तिक आस्थावान आहार आह्वान इच्छानुसार इच्छाशक्ति इतिहासकार इत्यादि इनकार
+      इंद्रधनुष इंद्रिय इस्तीफा ईर्ष्या ईश्वर ईश्वरीय उकसाना उग्रवाद उग्रवादी उछाल उजागर उज्ज्वल उठान उतरना उत्कंठा उत्कर्ष उत्कृष्ट उत्कृष्टता उत्खनन उत्तेजना उत्थान उत्पत्ति
+      उत्पादक उत्पीड़न उत्प्रेरक उत्सव उत्साह उत्साहवर्धक उदारता उदारवादी उदासीनता उदाहरणार्थ उद्गम उद्घाटन उद्घोषणा उद्देश्य उद्देश्यपूर्ण उद्बोधन उद्भव उद्यमशीलता उद्यान उद्योगपति
+      उद्वेग उन्नयन उन्माद उन्मुक्त उन्मूलन उपकार उपक्रम उपग्रह उपजाऊ उपदेश उपद्रव उपनाम उपनिवेश उपन्यास उपभोग उपभोक्ता उपमहाद्वीप उपमेय उपयोगिता उपरान्त उपलब्धता उपवन उपवास
+      उपसंहार उपस्थित उपस्थिति उपाधि उपाय उपार्जन उपेक्षा उफान उबरना उभयनिष्ठ उभार उम्मीद उम्मीदवार उमेठना उल्लास उल्लेखनीय उष्णकटिबंधीय ऊंचाई ऊर्जस्वी ऊष्मा ऋणात्मक ऋतु ऋषि
+      एकजुटता एकतरफा एकदलीय एकनिष्ठ एकरूपता एकल एकांकी एकांत एकाकार एकाकी एकाग्रता एकाधिकार एकाधिक एकीकरण एकीकृत ऐक्य ऐतिहासिक ऐश्वर्य ओजस्वी ओतप्रोत औचित्य औजार औपचारिकता
+      औषधालय कंकाल कंगाल कंचन कंटक कंठस्थ कंधा कक्ष कक्षा कचहरी कटिबद्ध कटुता कठपुतली कठोरता कट्टरता कट्टरपंथी कड़ाई कदाचार कदापि कनिष्ठ कन्यादान कपट कपड़ा कपाट कपास
+      कब्रिस्तान कमजोरी कमरतोड़ कमल कमांडो कमाई कमान कमाल कमीशन कंप्यूटर करिश्मा करुणा करोड़पति कर्जदार कर्तव्यपरायण कर्मकांड कर्मठ कर्मठता कर्मभूमि कर्मयोगी कलंक कलम कलाकृति
+      कलाकार कलात्मक कलुषित कल्पना कल्पनाशील कल्याणकारी कवायद कशमकश कष्टदायक कष्टप्रद कसौटी कस्तूरी कहावत कागजी कादंबरी कानूनन कानूनी कामकाज कामगार कामचोर कामना कामयाब
+      कामयाबी कायदा कायम कायर कायरता कार्यकर्त्ता कार्यकारिणी कार्यक्रमाधिकारी कार्यविधि कार्यशैली कार्यसमिति कार्यस्थल कार्यान्वित कार्यालयीन कार्योत्तर कालखंड कालचक्र कालजयी
+      कालांतर कालातीत कालाबाजारी कालीन कालिमा काल्पनिक काव्यशास्त्र काश्तकार किफायती किराना किराया किरीट किला किल्लत किशोर किशोरावस्था किस्म किस्मत कीचड़ कीटाणु कीमती कीर्ति
+      कीर्तिमान कुंठित कुंडली कुंभ कुकर्म कुख्यात कुचक्र कुटिल कुटीर कुटुंब कुतूहल कुदाल कुनबा कुप्रथा कुपोषित कुबेर कुमति कुमार्ग कुम्हार कुरबानी कुरूप कुलपति कुलसचिव कुलीन
+      कुशलता कुशासन कुसंगति कुसुम कृतज्ञ कृतज्ञता कृतसंकल्प कृति कृत्रिम कृपा कृपापात्र कृषक कृषिगत कृष्णपक्ष केंद्रबिंदु केंद्रशासित केंद्रीयकरण कैदी कैबिनेट कोतवाल कोतवाली
+      कोमल कोमलता कोयला कोलाहल कोषाध्यक्ष कौशल्य कौस्तुभ क्रंदित क्रमबद्ध क्रमशः क्रमांक क्रमानुसार क्रय क्रांतिकारी क्रियाकलाप क्रियान्वयन क्रियाशील क्रीड़ा क्रूरता क्रोध
+      क्षतविक्षत क्षति क्षतिपूर्ति क्षमता क्षमा क्षमाशील क्षय क्षरण क्षात्र क्षितिज क्षीर क्षुब्ध क्षेत्रफल क्षेत्रवाद क्षेत्रीयता क्षोभ खंगालना खंजर खंडन खंडहर खंदक खगोल खगोलीय
+      खजाना खटपट खटास खड़ग खतरनाक खतरा खदान खनिज खपत खबर खबरदार खामोशी खारिज खालिस खासकर खिंचाव खिड़की खिलवाड़ खिलाड़ी खिल्ली खिसकना खींचतान खुफिया खुलकर खुलापन खुशकिस्मत
+      खुशखबरी खुशबू खुशमिजाज खुशहाली खुशनुमा खून खूंखार खेतिहर खेद खेलकूद खैरात खोजना खोखला खोदना खौफ खौफनाक ख्याति गंगोत्री गंतव्य गंभीरता गगनचुंबी गजब गड़बड़ी गढ़ गढ़ना
+      गणतंत्र गणमान्य गणना गणवेश गणित गणितज्ञ गतिमान गतिरोध गतिविधि गतिशील गतिशीलता गद्यांश गनीमत गपशप गबन गमगीन गहराई गहन गहनता गवाह गवाही गागर गाथा गाफिल गारंटी
+      गार्हस्थ्य गिरफ़्तारी गिरावट गिर्द गिलहरी गीतांजलि गुंजाइश गुंडागर्दी गुंबद गुच्छा गुजारिश गुजरना गुटबाजी गुड़िया गुणगान गुणदोष गुणवत्ता गुणधर्म गुणवान गुत्थी गुदगुदी
+      गुनहगार गुपचुप गुप्त गुप्तचर गुफा गुमराह गुरुकुल गुरुग्राम गुरुतर गुरुत्व गुरुत्वाकर्षण गुरुदेव गुलदस्ता गुलाम गुलामी गुहार गूंज गृहकार्य गृहयुद्ध गृहस्थ गृहस्थी
+      गैंडा गैरकानूनी गैरजिम्मेदार गैरसरकारी गोचर गोदाम गोधूलि गोपनीय गोबर गोलाकार गोलाबारी गोलीबारी गोष्ठी गौण गौरव गौरवपूर्ण गौरवशाली गौरैया ग्रंथ ग्रंथागार ग्रंथालय
+      ग्रसित ग्रहण ग्राहक ग्रामवासी ग्रामोद्योग ग्रामीणों ग्राह्य ग्रीष्मकालीन ग्लानि घटक घटनाक्रम घटिया घड़ी घनिष्ठ घनिष्ठता घनत्व घबराहट घमंड घमासान घरेलू घरौंदा घाटी
+      घातक घाव घिनौना घुटन घुड़सवार घुमक्कड़ घुमावदार घुलनशील घुसपैठ घुसपैठिया घूसखोरी घेराबंदी घोषणा घोटाला घोड़ा चंचल चंदन चंद्रग्रहण चंद्रयान चंद्रमा चकनाचूर चकबंदी
+      चकाचौंध चकित चक्र चक्रवात चक्रवृद्धि चट्टान चतुर चतुराई चप्पल चबूतरा चमक चमकदार चमत्कार चमत्कारी चमड़ा चमन चयनकर्ता चयनित चरम चरमसीमा चरित्र चरित्रहीन चरित्रवान
+      चर्च चर्चास्पद चलचित्र चलन चलायमान चश्मदीद चहलपहल चाहत चिंतन चिंतनीय चिंताजनक चिंतित चिड़ियाघर चितकबरा चित्रकार चित्रकारी चित्रण चित्रकला चित्रांकन चिरकाल चिरंजीवी
+      चिरपरिचित चिरस्थायी चिराग चिह्न चिह्नित चीख चीरफाड़ चुंगी चुंबक चुंबकीय चुकंदर चुकता चुगली चुटकुला चुटकी चुनाव चुनावी चुनौतियां चुपचाप चुप्पी चुस्त चुस्ती चूक चूर्ण
+      चूल्हा चेहरा चेतावनी चेष्टा चैतन्य चौंकना चौकीदार चौखट चौतरफा चौथाई चौपाल चौमुखी चौराहा चौहद्दी छंटनी छक्का छटपटाहट छत्रछाया छत्रपति छद्म छननी छप्पर छबि छलांग छवि
+      छाती छात्रावास छानबीन छापामारी छाया छायांकन छाल छिड़कना छिद्र छिन्नभिन्न छीनाझपटी छुआछूत छुटकारा छुट्टी छूना छेड़खानी छोटापन छोड़कर छोर जंग जंगल जंगली जंक्शन जंजीर
+      जकड़ना जख्म जख्मी जगमगाना जगत जगदीश जघन्य जटिलता जड़ता जत्था जनक जननायक जननी जनपद जनप्रिय जनबल जनमानस जनसमूह जनसंपर्क जनसाधारण जनसेवक जनादेश जनार्दन जनेऊ
+      जन्मजात जन्मतिथि जन्मदिन जन्मभूमि जन्मसिद्ध जन्माष्टमी जबर्दस्त जमाखोरी जमात जमाना जमापूंजी जमावड़ा जमींदार जमींदारी जमीनी जयकार जयघोष जयंती जयमाला जरिया जरूरी जर्जर
+      जलग्रहण जलचर जलडमरूमध्य जलतरंग जलद जलदाय जलधारा जलन जलनिधि जलपान जलप्रपात जलमंडल जलमार्ग जलयान जलवायु जलविद्युत जलसमाधि जलस्रोत जलापूर्ति जलेबी जलोढ़ जल्दबाजी
+      जल्दी जलसा जश्न जहर जहरीला जांच जांचकर्ता जांबाज जांबिया जाकिर जागना जागरण जागरूक जागरूकता जाग्रत जाज्वल्यमान जाट जादुई जादूगर जानकार जानकारी जानकी जानलेवा
+      जानवर जानामाना जानिब जायज जायदाद जायफल जारी जाल जालसाजी जालिम जासूस जासूसी जाहिर जिज्ञासा जिज्ञासु जितेंद्रिय जिद जिद्दी जिम्मेदार जिम्मेदारी जिरह जिलाधिकारी जिलेवार
+      जिव्हा जीर्णोद्धार जीव जीवजंतु जीवंत जीवंतता जीवनकाल जीवनचरित जीवनदान जीवनदायिनी जीवननिर्वाह जीवनपर्यंत जीवनमूल्य जीवनयापन जीवनरेखा जीवनशैली जीवनी जीवविज्ञान जीवाणु
+      जीवाश्म जीविका जीविकोपार्जन जुआ जुगाड़ जुगलबंदी जुझारू जुटाना जुड़वां जुर्माना जुलूस जूझना जेठ जेब जेवर जैविक जोड़तोड़ जोत जोतिष जोश जोशिला जोखिम जौहर ज्ञान
+      ज्ञानपीठ ज्ञानवर्धक ज्ञानी ज्ञानेंद्रिय ज्वलंत ज्वलनशील ज्वार ज्वारभाटा ज्वालामुखी झंकार झंझट झंडा झंडारोहण झकझोरना झगड़ा झगड़ालू झटपट झटका झड़प झपकना झपट्टा झमेला
+      झरना झरोखा झलक झलकता झांकी झाड़फूंक झाड़ी झाड़ू झालर झिझक झिलमिल झील झुंड झुकना झुकाव झुग्गी झुनझुना झुरमुट झुलसना झूठ झूठा झोंकना झोंपड़ी झोला टंकण टकराव
+      टकसाल टकाटक टटोलना तट तटबंध तटस्थ तटस्थता तड़प तड़पना तड़ित तप तपस्या तपोभूमि तबादला तबाह तबाही तबीयत तबेला तमगा तमन्ना तमाचा तमाशा तमीज तरंग तरंगित
+      तरकश तरकीब तरक्की तरबूज तरल तरलता तराजू तराशना तरीका तरुण तरुणाई तर्क तर्कसंगत तर्कहीन तर्ज तर्पण तलवार तलहटी तलाश तलाशी तल्लीन तवज्जो तस्वीर तहसील तहसीलदार
+      तांकझांक तांडव ताक ताकत ताकतवर तात्कालिक तात्पर्य तादाद तादात्म्य तानना तानाशाह तानाशाही तानाबाना ताप तापमान तापमापी ताबड़तोड़ तामझाम ताम्रपत्र तारतार तारतम्य तारामंडल
+      तारीख ताल तालमेल तालाब तालिका तालीम ताल्लुक ताव ताश तासीर तिनका तिरस्कार तिरंगा तिराहा तिलक तिलमिलाना तीव्र तीव्रता तुकबंदी तुच्छ तुनक तुमुल तुर्क तुलना तुलनात्मक
+      तुष्टिकरण तूफान तूफानी तृण तृतीय तृप्त तृप्ति तृष्णा तेज तेजस्वी तेजी तेवर तैरना तैराक तैराकी तैयार तैयारी तैनात तैनाती तोड़क तोड़फोड़ तोप तोपखाना तोहफा तौबा तौलना
+      त्याग त्यागपत्र त्यागी त्रय त्रस्त त्राण त्रासदी त्रिकाल त्रिकोण त्रिकोणीय त्रिदेव त्रिभुज त्रिमूर्ति त्रिलोक त्रिवेणी त्रिशूल त्रुटि त्रुटिपूर्ण त्रुटिहीन थकान थकावट
+      थपथपाना थमना थरथराना थलसेना थाली थिरकना थूकना थैला थोक थोथा थोड़ा दंग दंगा दंगाई दंड दंडनीय दंडात्मक दंडाधिकारी दंत दंपति दंभ दकियानूसी दखल दखलंदाजी
+      दक्ष दक्षता दक्षिण दक्षिणपंथी दक्षिणा दक्षिणावर्त दगाबाज दत्तक ददियाल दबंग दबंगई दबदबा दबाना दबाव दबोचना दम दमकल दमखम दमन दमनकारी दया दयालु दयावान दर
+      दरकार दरख्वास्त दरगाह दरगुजर दरज दर्ज दर्जन दर्जा दर्जी दर्द दर्दनाक दर्पण दरबार दरमियान दरार दरिद्र दरिद्रता दरिया दरियादिली दरोगा दर्शक दर्शन दर्शनशास्त्र दर्शनीय
+      दल दलदल दलदली दलगत दलहन दलाल दलाली दलित दलील दवा दवाखाना दवाई दशा दशानन दशक दशमलव दशहरा दस्त दस्तक दस्तकार दस्तकारी दस्तखत दस्तावेज दस्तूर
+    `;
+
+    // Strictly cap initial bank to exact 1000 unique Hindi words
+    const INITIAL_1000_WORDS = Array.from(new Set(
+      INITIAL_HINDI_RAW.trim().split(/\s+/).filter(w => w.length >= 2)
+    )).slice(0, 1000);
+
+    const HINDI_PARAGRAPHS = [
+      "सभापति महोदय, मैं इस महत्वपूर्ण विधेयक पर अपने विचार व्यक्त करने के लिए खड़ा हुआ हूँ। हमारे देश की अर्थव्यवस्था मुख्य रूप से कृषि और लघु उद्योगों पर आधारित है। यदि हमें आत्मनिर्भर भारत के संकल्प को साकार करना है, तो ग्रामीण क्षेत्रों में बुनियादी ढांचे, सिंचाई परियोजनाओं और आधुनिक तकनीकी प्रशिक्षण को प्राथमिकता देनी होगी।",
+      "अध्यक्ष महोदय, कर्मचारी चयन आयोग की आशुलिपिक परीक्षा में सफलता प्राप्त करने के लिए निरंतर अभ्यास, एकाग्रता और समय प्रबंधन अत्यंत आवश्यक है। प्रतिदिन निर्धारित समय पर शुद्धता के साथ टंकण करने से न केवल गति बढ़ती है, बल्कि कठिन संयुक्त अक्षरों और मात्राओं पर भी पूर्ण नियंत्रण स्थापित हो जाता है।",
+      "माननीय सदस्यगण, वर्तमान युग में डिजिटल प्रौद्योगिकी और ई-गवर्नेंस ने सरकारी कार्यालयों की कार्यप्रणाली में क्रांतिकारी परिवर्तन ला दिया है। अब अधिकांश दस्तावेज, सूचनाएं और वित्तीय लेन-देन ऑनलाइन माध्यम से संपन्न होते हैं, जिससे समय की बचत होती है और प्रशासनिक कार्यों में पारदर्शिता सुनिश्चित होती है।",
+      "महोदय, पर्यावरण संरक्षण और जलवायु परिवर्तन आज संपूर्ण विश्व के समक्ष सबसे बड़ी चुनौती हैं। अनियंत्रित औद्योगिकीकरण और बढ़ती जनसंख्या के कारण प्राकृतिक संसाधनों का अत्यधिक दोहन हुआ है। यदि समय रहते वृक्षारोपण, जल संचयन और नवीकरणीय ऊर्जा स्रोतों को बढ़ावा नहीं दिया गया, तो भविष्य में गंभीर संकट उत्पन्न हो सकता है।",
+      "उपसभापति महोदय, किसी भी लोकतांत्रिक राष्ट्र की वास्तविक प्रगति तभी संभव है जब विधायिका, कार्यपालिका और न्यायपालिका संविधान की मर्यादा में रहकर अपने कर्तव्यों का निर्वहन करें। सुशासन और जवाबदेही सुनिश्चित करने के लिए प्रशासनिक सुधारों को निचले स्तर तक प्रभावी ढंग से लागू करना अनिवार्य है।",
+      "महोदय, किसी भी विकासशील राष्ट्र की आर्थिक रीढ़ उसकी लघु एवं मध्यम औद्योगिक इकाइयां होती हैं। जब ग्रामीण और अर्ध-शहरी क्षेत्रों में उद्यमिता को प्रोत्साहन मिलता है, तो न केवल स्थानीय स्तर पर रोजगार के नए अवसर सृजित होते हैं, बल्कि बड़े महानगरों की ओर होने वाले अनियंत्रित पलायन पर भी प्रभावी अंकुश लगाया जा सकता है।",
+      "माननीय अध्यक्ष जी, न्यायपालिका की स्वतंत्रता और त्वरित न्याय वितरण प्रणाली किसी भी सभ्य समाज की सबसे बड़ी पहचान है। न्यायालयों में लंबित मुकदमों की बढ़ती संख्या को कम करने के लिए वैकल्पिक विवाद समाधान तंत्र, लोक अदालतों और ई-कोर्ट परियोजनाओं का विस्तार अत्यंत आवश्यक हो गया है।",
+      "सभापति महोदय, अंतरिक्ष अनुसंधान के क्षेत्र में हमारे वैज्ञानिकों ने सीमित संसाधनों के बावजूद ऐतिहासिक उपलब्धियां हासिल की हैं। उपग्रह प्रक्षेपण तकनीक से लेकर मौसम पूर्वानुमान, दूरसंचार और आपदा चेतावनी प्रणालियों तक अंतरिक्ष विज्ञान ने आम नागरिक के दैनिक जीवन को सुरक्षित और सुगम बनाया है।",
+      "उपसभापति जी, आज के डिजिटल युग में साइबर सुरक्षा और डेटा गोपनीयता राष्ट्रीय सुरक्षा के अभिन्न अंग बन चुके हैं। जैसे-जैसे बैंकिंग, स्वास्थ्य सेवाएं और सरकारी अभिलेख ऑनलाइन हो रहे हैं, वैसे-वैसे साइबर अपराधों से निपटने के लिए सख्त कानूनों और तकनीकी विशेषज्ञों की एक समर्पित फौज तैयार करना समय की मांग है।",
+      "महोदय, भारत की विदेश नीति सदैव वसुधैव कुटुंबकम, शांतिपूर्ण सह-अस्तित्व और पारस्परिक सम्मान के सिद्धांतों पर आधारित रही है। बदलते वैश्विक परिदृश्य में कूटनीतिक संतुलन बनाए रखते हुए ऊर्जा सुरक्षा, व्यापारिक साझेदारी और अंतरराष्ट्रीय मंचों पर विकासशील देशों की आवाज को मजबूती से उठाना हमारी प्राथमिकता है।"
+    ];
+
+    const NUMBER_TOKENS = ["1947", "1950", "2024", "2026", "10", "25", "50", "75", "80", "100", "370", "500", "1,250", "15.5%", "98%", "24x7", "42", "73", "74", "101"];
+
+    // ==========================================
+    // 2. PERMANENT REPLACEMENT ENGINE (EXACT 1000 HINDI HEAVY WORDS)
+    // ==========================================
+    const ACTIVE_WORDS_KEY = 'stenotype_active_1000_words_v1';
+    const RETIRED_WORDS_KEY = 'stenotype_retired_words_blacklist_v1';
+
+    let HINDI_WORDS = [];
+    let hindiDeck = [];
+    let hindiParaDeck = [];
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getRetiredSet() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(RETIRED_WORDS_KEY) || '[]'));
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveRetiredSet(retiredSet) {
+      try {
+        const arr = Array.from(retiredSet).slice(-25000);
+        localStorage.setItem(RETIRED_WORDS_KEY, JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function initActiveWordBank() {
+      try {
+        const storedActive = JSON.parse(localStorage.getItem(ACTIVE_WORDS_KEY) || 'null');
+        if (Array.isArray(storedActive) && storedActive.length >= 200) {
+          HINDI_WORDS = storedActive.slice(0, 1000);
+        } else {
+          const retired = getRetiredSet();
+          const available = INITIAL_1000_WORDS.filter(w => !retired.has(w));
+          HINDI_WORDS = available.length > 0 ? available.slice(0, 1000) : INITIAL_1000_WORDS.slice(0, 1000);
+          localStorage.setItem(ACTIVE_WORDS_KEY, JSON.stringify(HINDI_WORDS));
+        }
+      } catch (e) {
+        HINDI_WORDS = INITIAL_1000_WORDS.slice(0, 1000);
+      }
+      hindiDeck = shuffleArray(HINDI_WORDS);
+      document.getElementById('word-count-badge').textContent = `${HINDI_WORDS.length} Heavy Hindi Words`;
+    }
+
+    function drawNextWord() {
+      if (hindiDeck.length === 0) {
+        hindiDeck = shuffleArray(HINDI_WORDS);
+      }
+      return hindiDeck.pop();
+    }
+
+    function drawNextParagraph() {
+      if (hindiParaDeck.length === 0) {
+        hindiParaDeck = shuffleArray(HINDI_PARAGRAPHS);
+      }
+      return hindiParaDeck.pop();
+    }
+
+    function extractHeavyHindiWords(rawText, retiredSet) {
+      const tokens = rawText.split(/[\s।,?!."';:()\-–—0-9a-zA-Z\[\]{}/\\]+/);
+      const heavySet = new Set();
+
+      for (const word of tokens) {
+        if (/^[\u0900-\u097F]{6,18}$/.test(word) && !retiredSet.has(word)) {
+          heavySet.add(word);
+        }
+      }
+      return Array.from(heavySet);
+    }
+
+    let isSyncing = false;
+
+    async function syncNew1000HeavyWords() {
+      if (!navigator.onLine) {
+        alert('इंटरनेट बंद है! नए 1000 भारी शब्द डाउनलोड करने के लिए पहले इंटरनेट या Wi-Fi चालू करें।');
+        return;
+      }
+      if (isSyncing) return;
+
+      isSyncing = true;
+      const syncBtn = document.getElementById('sync-words-btn');
+      const badge = document.getElementById('word-count-badge');
+      syncBtn.textContent = '⏳ नए 1000 भारी शब्द खोजे जा रहे हैं...';
+
+      const retiredSet = getRetiredSet();
+      HINDI_WORDS.forEach(w => retiredSet.add(w));
+
+      const collected = new Set();
+
+      try {
+        for (let attempt = 0; attempt < 12 && collected.size < 1020; attempt++) {
+          const url = 'https://hi.wikipedia.org/w/api.php?action=query&generator=random&grnnamespace=0&grnlimit=15&prop=extracts&explaintext=1&exintro=1&format=json&origin=*';
+          const res = await fetch(url);
+          if (!res.ok) break;
+
+          const data = await res.json();
+          const pages = data?.query?.pages || {};
+
+          for (const pageId of Object.keys(pages)) {
+            const extract = pages[pageId]?.extract || '';
+            const heavyWords = extractHeavyHindiWords(extract, retiredSet);
+            for (const w of heavyWords) {
+              collected.add(w);
+              if (collected.size >= 1000) break;
+            }
+            if (collected.size >= 1000) break;
+          }
+        }
+
+        if (collected.size >= 300) {
+          const fresh1000 = Array.from(collected).slice(0, 1000);
+
+          saveRetiredSet(retiredSet);
+          localStorage.removeItem(ACTIVE_WORDS_KEY);
+          localStorage.setItem(ACTIVE_WORDS_KEY, JSON.stringify(fresh1000));
+
+          HINDI_WORDS = fresh1000;
+          hindiDeck = shuffleArray(HINDI_WORDS);
+
+          badge.textContent = `${HINDI_WORDS.length} New Heavy Words`;
+          syncBtn.textContent = '✅ पुराने हटे, नए 1000 शब्द सेव!';
+          resetTest();
+        } else {
+          syncBtn.textContent = '🔄 Sync 1000 Heavy Words';
+        }
+      } catch (err) {
+        alert('इंटरनेट से शब्द लाने में समस्या आई, कृपया कनेक्शन जांचें।');
+        syncBtn.textContent = '🔄 Sync 1000 Heavy Words';
+      } finally {
+        isSyncing = false;
+        setTimeout(() => {
+          syncBtn.textContent = '🔄 Sync 1000 Heavy Words';
+        }, 3500);
+      }
+    }
+
+    initActiveWordBank();
+    document.getElementById('sync-words-btn').addEventListener('click', syncNew1000HeavyWords);
+
+    // ==========================================
+    // 3. HINDI INSCRIPT KEYMAP
+    // ==========================================
+    const INSCRIPT_MAP = {
+      '`': 'ॊ', '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', '8': '8', '9': '9', '0': '0', '-': '-', '=': 'ृ',
+      'q': 'ौ', 'w': 'ै', 'e': 'ा', 'r': 'ी', 't': 'ू', 'y': 'ब', 'u': 'ह', 'i': 'ग', 'o': 'द', 'p': 'ज', '[': 'ड', ']': '़', '\\': 'ॉ',
+      'a': 'ो', 's': 'े', 'd': '्', 'f': 'ि', 'g': 'ु', 'h': 'प', 'j': 'र', 'k': 'क', 'l': 'त', ';': 'च', "'": 'ट',
+      'z': 'ॆ', 'x': 'ं', 'c': 'म', 'v': 'न', 'b': 'व', 'n': 'ल', 'm': 'स', ',': ',', '.': '.', '/': 'य',
+      '~': 'ऒ', '!': 'ऍ', '@': 'ॅ', '#': '्र', '$': 'र्', '%': 'ज्ञ', '^': 'त्र', '&': 'क्ष', '*': 'श्र', '(': '(', ')': ')', '_': 'ः', '+': 'ऋ',
+      'Q': 'औ', 'W': 'ऐ', 'E': 'आ', 'R': 'ई', 'T': 'ऊ', 'Y': 'भ', 'U': 'ङ', 'I': 'घ', 'O': 'ध', 'P': 'झ', '{': 'ढ', '}': 'ञ', '|': 'ऑ',
+      'A': 'ओ', 'S': 'ए', 'D': 'अ', 'F': 'इ', 'G': 'उ', 'H': 'फ', 'J': 'ऱ', 'K': 'ख', 'L': 'थ', ':': 'छ', '"': 'ठ',
+      'Z': 'ऎ', 'X': 'ँ', 'C': 'ण', 'V': 'ऩ', 'B': 'ऴ', 'N': 'ळ', 'M': 'श', '<': 'ष', '>': '।', '?': '?'
+    };
+
+    // ==========================================
+    // 4. TIME FORMATTER (MM:SS) & AUTO-SAVE PREFS
+    // ==========================================
+    function formatTimeMMSS(totalSeconds, padMinutes = true) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      const minStr = padMinutes ? String(mins).padStart(2, '0') : String(mins);
+      const secStr = String(secs).padStart(2, '0');
+      return `${minStr}:${secStr}`;
+    }
+
+    const STORAGE_KEY = 'stenotype_hindi_only_prefs_v1';
+
+    function loadSavedPrefs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        engine: 'system',
+        punctuation: true,
+        numbers: true,
+        mode: 'words',
+        duration: 60
+      };
+    }
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          engine: state.engine,
+          punctuation: state.punctuation,
+          numbers: state.numbers,
+          mode: state.mode,
+          duration: state.duration
+        }));
+      } catch (e) {}
+    }
+
+    const saved = loadSavedPrefs();
+
+    const segmenter = (typeof Intl !== 'undefined' && Intl.Segmenter)
+      ? new Intl.Segmenter('hi', { granularity: 'grapheme' })
+      : null;
+
+    function splitGraphemes(str) {
+      if (!str) return [];
+      if (segmenter) {
+        return Array.from(segmenter.segment(str), s => s.segment);
+      }
+      return Array.from(str);
+    }
+
+    const state = {
+      engine: saved.engine || 'system',
+      punctuation: typeof saved.punctuation === 'boolean' ? saved.punctuation : true,
+      numbers: typeof saved.numbers === 'boolean' ? saved.numbers : true,
+      mode: saved.mode || 'words',
+      duration: saved.duration || 60,
+      timeLeft: saved.duration || 60,
+      isRunning: false,
+      isFinished: false,
+      timerId: null,
+      words: [],
+      wordGraphemes: [],
+      typedWords: [],
+      currentWordIdx: 0,
+      tabPressed: false
+    };
+
+    const wordsContainer = document.getElementById('words-container');
+    const typingWrapper = document.getElementById('typing-wrapper');
+    const hiddenInput = document.getElementById('hidden-input');
+    const caret = document.getElementById('caret');
+    const timerDisplay = document.getElementById('timer-display');
+    const liveWpm = document.getElementById('live-wpm');
+    const liveAcc = document.getElementById('live-acc');
+    const liveErr = document.getElementById('live-err');
+    const testArea = document.getElementById('test-area');
+    const resultsCard = document.getElementById('results-card');
+    const focusOverlay = document.getElementById('focus-overlay');
+    const keymapStatus = document.getElementById('keymap-status');
+
+    function updateStatusLabel() {
+      keymapStatus.textContent = state.engine === 'inscript'
+        ? 'Mode: Built-in Hindi Inscript'
+        : 'Mode: System / Gboard KB';
+    }
+
+    function syncToolbarWithState() {
+      document.querySelectorAll('#engine-group .cfg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.engine === state.engine);
+      });
+      document.getElementById('toggle-punct').classList.toggle('active', state.punctuation);
+      document.getElementById('toggle-num').classList.toggle('active', state.numbers);
+      document.querySelectorAll('#mode-group .cfg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === state.mode);
+      });
+
+      const presetTimes = [30, 60, 300, 600];
+      const customBtn = document.getElementById('btn-custom-time');
+      document.querySelectorAll('#time-group .cfg-btn').forEach(b => b.classList.remove('active'));
+
+      if (presetTimes.includes(state.duration)) {
+        const matchBtn = document.querySelector(`#time-group .cfg-btn[data-time="${state.duration}"]`);
+        if (matchBtn) matchBtn.classList.add('active');
+        customBtn.textContent = 'custom';
+      } else {
+        customBtn.classList.add('active');
+        customBtn.textContent = formatTimeMMSS(state.duration, false);
+      }
+      updateStatusLabel();
+    }
+
+    // ==========================================
+    // 5. TEXT GENERATOR (1000 HINDI WORDS LOOP)
+    // ==========================================
+    function generateWords(count = 95) {
+      let result = [];
+
+      if (state.mode === 'paragraph') {
+        let combined = [];
+        for (let i = 0; i < 8; i++) {
+          const para = drawNextParagraph();
+          combined = combined.concat(para.split(/\s+/));
+        }
+        result = combined.map(w => {
+          let word = w;
+          if (!state.punctuation) {
+            word = word.replace(/[।,?!."';:()\-]/g, '');
+          }
+          return word;
+        }).filter(Boolean);
+
+        if (state.numbers) {
+          result = result.map((w, idx) => (idx > 0 && idx % 11 === 0)
+            ? NUMBER_TOKENS[Math.floor(Math.random() * NUMBER_TOKENS.length)]
+            : w
+          );
+        }
+        return result;
+      }
+
+      const endPuncts = ['।', '।', '?', ','];
+
+      for (let i = 0; i < count; i++) {
+        let token = drawNextWord();
+
+        if (state.numbers && i > 1 && Math.random() < 0.14) {
+          token = NUMBER_TOKENS[Math.floor(Math.random() * NUMBER_TOKENS.length)];
+        }
+
+        if (state.punctuation && Math.random() < 0.22) {
+          const r = Math.random();
+          if (r < 0.18) {
+            token = `"${token}"`;
+          } else if (r < 0.28) {
+            token = `(${token})`;
+          } else {
+            const p = endPuncts[Math.floor(Math.random() * endPuncts.length)];
+            token = token + p;
+          }
+        }
+
+        result.push(token);
+      }
+      return result;
+    }
+
+    // ==========================================
+    // 6. RENDER & INSTANT OFFSET-BASED GRAPHEME CURSOR (ZERO SCROLL GLITCH)
+    // ==========================================
+    let currentScrollShift = 0;
+
+    function renderAllWords() {
+      wordsContainer.innerHTML = '';
+      currentScrollShift = 0;
+      wordsContainer.style.transform = 'translateY(0px)';
+
+      state.words.forEach((word, wIdx) => {
+        const wordEl = document.createElement('div');
+        wordEl.className = 'word';
+        wordEl.dataset.index = wIdx;
+
+        const graphemes = state.wordGraphemes[wIdx];
+        graphemes.forEach(g => {
+          const span = document.createElement('span');
+          span.className = 'char';
+          span.textContent = g;
+          wordEl.appendChild(span);
+        });
+
+        wordsContainer.appendChild(wordEl);
+      });
+
+      updateCaretPosition();
+    }
+
+    function renderWordComparison(wIdx) {
+      const wordEl = wordsContainer.children[wIdx];
+      if (!wordEl) return;
+
+      const targetGraphemes = state.wordGraphemes[wIdx];
+      const typedStr = state.typedWords[wIdx] || '';
+      const typedGraphemes = splitGraphemes(typedStr);
+
+      wordEl.innerHTML = '';
+      let hasError = false;
+
+      targetGraphemes.forEach((tChar, idx) => {
+        const span = document.createElement('span');
+        span.className = 'char';
+        span.textContent = tChar;
+
+        if (idx < typedGraphemes.length) {
+          const uChar = typedGraphemes[idx];
+          const isMatch = (uChar === tChar) || (tChar === '।' && uChar === '.');
+          const isInProgress =
+            wIdx === state.currentWordIdx &&
+            idx === typedGraphemes.length - 1 &&
+            tChar.startsWith(uChar);
+
+          if (isMatch) {
+            span.classList.add('correct');
+          } else if (isInProgress) {
+            span.classList.add('partial');
+          } else {
+            span.classList.add('incorrect');
+            hasError = true;
+          }
+        }
+        wordEl.appendChild(span);
+      });
+
+      if (typedGraphemes.length > targetGraphemes.length) {
+        hasError = true;
+        for (let i = targetGraphemes.length; i < typedGraphemes.length; i++) {
+          const extraSpan = document.createElement('span');
+          extraSpan.className = 'char extra';
+          extraSpan.textContent = typedGraphemes[i];
+          wordEl.appendChild(extraSpan);
+        }
+      }
+
+      if (wIdx < state.currentWordIdx && (hasError || typedGraphemes.length < targetGraphemes.length)) {
+        wordEl.classList.add('word-error');
+      } else {
+        wordEl.classList.remove('word-error');
+      }
+    }
+
+    function updateCaretPosition() {
+      const wordEl = wordsContainer.children[state.currentWordIdx];
+      if (!wordEl) return;
+
+      const targetGraphemes = state.wordGraphemes[state.currentWordIdx] || [];
+      const typedGraphemes = splitGraphemes(state.typedWords[state.currentWordIdx] || '');
+      const charSpans = wordEl.querySelectorAll('.char');
+      if (!charSpans.length) return;
+
+      // अगर आखिरी अक्षर (जैसे आधा त/ध/द + य) अभी पूरा नहीं हुआ है, तो कर्सर उसी अक्षर के पहले ही रुका रहेगा
+      let caretIndex = typedGraphemes.length;
+      if (typedGraphemes.length > 0 && typedGraphemes.length <= targetGraphemes.length) {
+        const lastIdx = typedGraphemes.length - 1;
+        const tChar = targetGraphemes[lastIdx];
+        const uChar = typedGraphemes[lastIdx];
+        if (uChar !== tChar && !(tChar === '।' && uChar === '.') && tChar.startsWith(uChar)) {
+          caretIndex = lastIdx;
+        }
+      }
+
+      const rowGap = parseFloat(getComputedStyle(wordsContainer).rowGap) || 10;
+      const lineStep = wordEl.offsetHeight + rowGap;
+      const wordTopRelative = wordEl.offsetTop;
+
+      if (wordTopRelative > lineStep * 1.1) {
+        currentScrollShift = wordTopRelative - lineStep;
+      } else {
+        currentScrollShift = 0;
+      }
+      wordsContainer.style.transform = `translateY(-${currentScrollShift}px)`;
+
+      // transform एनिमेशन का इंतज़ार किए बिना सीधे सटीक जगह (offset) निकालें
+      const baseLeft = wordsContainer.offsetLeft + wordEl.offsetLeft;
+      const baseTop = wordsContainer.offsetTop + wordEl.offsetTop - currentScrollShift;
+
+      let caretLeft = 0;
+      let caretTop = 0;
+
+      if (caretIndex === 0) {
+        caretLeft = baseLeft + charSpans[0].offsetLeft;
+        caretTop = baseTop + charSpans[0].offsetTop + 3;
+      } else if (caretIndex < charSpans.length) {
+        caretLeft = baseLeft + charSpans[caretIndex].offsetLeft;
+        caretTop = baseTop + charSpans[caretIndex].offsetTop + 3;
+      } else {
+        const lastSpan = charSpans[charSpans.length - 1];
+        caretLeft = baseLeft + lastSpan.offsetLeft + lastSpan.offsetWidth;
+        caretTop = baseTop + lastSpan.offsetTop + 3;
+      }
+
+      caret.style.left = caretLeft + 'px';
+      caret.style.top = caretTop + 'px';
+    }
+
+    // ==========================================
+    // 7. TIMER & STATS
+    // ==========================================
+    function startTimer() {
+      if (state.isRunning) return;
+      state.isRunning = true;
+      caret.classList.add('typing');
+
+      state.timerId = setInterval(() => {
+        state.timeLeft--;
+        timerDisplay.textContent = formatTimeMMSS(state.timeLeft, true);
+        updateLiveMetrics();
+
+        if (state.timeLeft <= 0) {
+          finishTest();
+        }
+      }, 1000);
+    }
+
+    function calculateMetrics() {
+      let correct = 0;
+      let errors = 0;
+
+      for (let w = 0; w <= state.currentWordIdx; w++) {
+        const target = state.wordGraphemes[w] || [];
+        const typed = splitGraphemes(state.typedWords[w] || '');
+
+        if (w < state.currentWordIdx) correct++;
+
+        const maxLen = Math.max(target.length, w < state.currentWordIdx ? target.length : typed.length);
+        for (let c = 0; c < maxLen; c++) {
+          if (c < typed.length && c < target.length) {
+            const match = (typed[c] === target[c]) || (target[c] === '।' && typed[c] === '.');
+            const isInProgress =
+              w === state.currentWordIdx &&
+              c === typed.length - 1 &&
+              target[c].startsWith(typed[c]);
+
+            if (match) correct++;
+            else if (!isInProgress) errors++;
+          } else if (c >= target.length && c < typed.length) {
+            errors++;
+          } else if (w < state.currentWordIdx && c >= typed.length) {
+            errors++;
+          }
+        }
+      }
+
+      const elapsedSeconds = Math.max(1, state.duration - state.timeLeft);
+      const minutes = elapsedSeconds / 60;
+      const netWpm = Math.max(0, Math.round((correct / 5) / minutes));
+      const totalAttempted = correct + errors;
+      const accuracy = totalAttempted > 0 ? Math.round((correct / totalAttempted) * 100) : 100;
+
+      return { netWpm, accuracy, errors, correct };
+    }
+
+    function updateLiveMetrics() {
+      const { netWpm, accuracy, errors } = calculateMetrics();
+      liveWpm.textContent = netWpm;
+      liveAcc.textContent = accuracy + '%';
+      liveErr.textContent = errors;
+    }
+
+    function finishTest() {
+      clearInterval(state.timerId);
+      state.isRunning = false;
+      state.isFinished = true;
+      caret.classList.remove('typing');
+
+      const { netWpm, accuracy, errors, correct } = calculateMetrics();
+      document.getElementById('res-wpm').textContent = netWpm;
+      document.getElementById('res-acc').textContent = accuracy + '%';
+      document.getElementById('res-err').textContent = errors;
+      document.getElementById('res-chars').textContent = `${correct} / ${errors}`;
+
+      testArea.style.display = 'none';
+      resultsCard.classList.add('visible');
+    }
+
+    function resetTest() {
+      clearInterval(state.timerId);
+      state.isRunning = false;
+      state.isFinished = false;
+      state.timeLeft = state.duration;
+      state.currentWordIdx = 0;
+
+      state.words = generateWords(100);
+      state.wordGraphemes = state.words.map(w => splitGraphemes(w));
+      state.typedWords = new Array(state.words.length).fill('');
+
+      timerDisplay.textContent = formatTimeMMSS(state.duration, true);
+      liveWpm.textContent = '0';
+      liveAcc.textContent = '100%';
+      liveErr.textContent = '0';
+      hiddenInput.value = '';
+
+      resultsCard.classList.remove('visible');
+      testArea.style.display = 'block';
+      caret.classList.remove('typing');
+
+      renderAllWords();
+      focusInput();
+    }
+
+    // ==========================================
+    // 8. INPUT HANDLING (BOTH INSCRIPT & SYSTEM KB)
+    // ==========================================
+    function focusInput() {
+      if (!state.isFinished) {
+        hiddenInput.focus();
+        focusOverlay.classList.add('hidden');
+      }
+    }
+
+    typingWrapper.addEventListener('click', focusInput);
+    hiddenInput.addEventListener('blur', () => {
+      if (!state.isFinished) focusOverlay.classList.remove('hidden');
+    });
+    hiddenInput.addEventListener('focus', () => {
+      focusOverlay.classList.add('hidden');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        state.tabPressed = true;
+        document.getElementById('restart-btn').focus();
+        return;
+      }
+      if (e.key === 'Enter' && state.tabPressed) {
+        e.preventDefault();
+        state.tabPressed = false;
+        resetTest();
+        return;
+      }
+      state.tabPressed = false;
+
+      if (!state.isFinished && document.activeElement !== hiddenInput && !document.getElementById('custom-modal').classList.contains('open')) {
+        if (e.key.length === 1 || e.key === 'Backspace') {
+          focusInput();
+        }
+      }
+    });
+
+    function moveToNextWord() {
+      const completedIdx = state.currentWordIdx;
+      state.currentWordIdx++;
+      renderWordComparison(completedIdx);
+
+      if (state.currentWordIdx >= state.words.length - 30) {
+        const moreWords = generateWords(80);
+        moreWords.forEach(w => {
+          state.words.push(w);
+          state.wordGraphemes.push(splitGraphemes(w));
+          state.typedWords.push('');
+          const wordEl = document.createElement('div');
+          wordEl.className = 'word';
+          splitGraphemes(w).forEach(g => {
+            const span = document.createElement('span');
+            span.className = 'char';
+            span.textContent = g;
+            wordEl.appendChild(span);
+          });
+          wordsContainer.appendChild(wordEl);
+        });
+      }
+
+      hiddenInput.value = '';
+      updateCaretPosition();
+      updateLiveMetrics();
+    }
+
+    hiddenInput.addEventListener('keydown', (e) => {
+      if (state.isFinished) return;
+
+      if (e.key === ' ') {
+        e.preventDefault();
+        const currentTyped = state.typedWords[state.currentWordIdx] || '';
+        if (currentTyped.length === 0) return;
+        moveToNextWord();
+        return;
+      }
+
+      if (e.key === 'Backspace') {
+        if (state.engine === 'inscript') {
+          e.preventDefault();
+          let currentStr = state.typedWords[state.currentWordIdx] || '';
+          if (currentStr.length > 0) {
+            const codePoints = Array.from(currentStr);
+            codePoints.pop();
+            state.typedWords[state.currentWordIdx] = codePoints.join('');
+            hiddenInput.value = state.typedWords[state.currentWordIdx];
+            renderWordComparison(state.currentWordIdx);
+            updateCaretPosition();
+            updateLiveMetrics();
+          } else if (state.currentWordIdx > 0) {
+            state.currentWordIdx--;
+            hiddenInput.value = state.typedWords[state.currentWordIdx];
+            renderWordComparison(state.currentWordIdx);
+            updateCaretPosition();
+          }
+          return;
+        }
+
+        if ((state.typedWords[state.currentWordIdx] || '').length === 0 && state.currentWordIdx > 0) {
+          e.preventDefault();
+          state.currentWordIdx--;
+          hiddenInput.value = state.typedWords[state.currentWordIdx];
+          renderWordComparison(state.currentWordIdx);
+          updateCaretPosition();
+        }
+        return;
+      }
+
+      if (
+        state.engine === 'inscript' &&
+        !e.ctrlKey && !e.altKey && !e.metaKey &&
+        e.key.length === 1 &&
+        Object.prototype.hasOwnProperty.call(INSCRIPT_MAP, e.key)
+      ) {
+        e.preventDefault();
+        if (!state.isRunning) startTimer();
+
+        const mappedChar = INSCRIPT_MAP[e.key];
+        state.typedWords[state.currentWordIdx] = (state.typedWords[state.currentWordIdx] || '') + mappedChar;
+        hiddenInput.value = state.typedWords[state.currentWordIdx];
+
+        renderWordComparison(state.currentWordIdx);
+        updateCaretPosition();
+        updateLiveMetrics();
+      }
+    });
+
+    hiddenInput.addEventListener('input', () => {
+      if (state.isFinished) return;
+      if (state.engine === 'inscript') return;
+
+      if (!state.isRunning && hiddenInput.value.length > 0) {
+        startTimer();
+      }
+
+      if (hiddenInput.value.endsWith(' ')) {
+        const cleanVal = hiddenInput.value.trim();
+        if (cleanVal.length > 0) {
+          state.typedWords[state.currentWordIdx] = cleanVal;
+          moveToNextWord();
+        } else {
+          hiddenInput.value = '';
+        }
+        return;
+      }
+
+      state.typedWords[state.currentWordIdx] = hiddenInput.value;
+      renderWordComparison(state.currentWordIdx);
+      updateCaretPosition();
+      updateLiveMetrics();
+    });
+
+    // ==========================================
+    // 9. TOOLBAR CONTROLS (ALL AUTO-SAVED)
+    // ==========================================
+    document.querySelectorAll('#engine-group .cfg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#engine-group .cfg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.engine = btn.dataset.engine;
+        updateStatusLabel();
+        savePrefs();
+        focusInput();
+      });
+    });
+
+    const togglePunctBtn = document.getElementById('toggle-punct');
+    const toggleNumBtn = document.getElementById('toggle-num');
+
+    togglePunctBtn.addEventListener('click', () => {
+      state.punctuation = !state.punctuation;
+      togglePunctBtn.classList.toggle('active', state.punctuation);
+      savePrefs();
+      resetTest();
+    });
+
+    toggleNumBtn.addEventListener('click', () => {
+      state.numbers = !state.numbers;
+      toggleNumBtn.classList.toggle('active', state.numbers);
+      savePrefs();
+      resetTest();
+    });
+
+    document.querySelectorAll('#mode-group .cfg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#mode-group .cfg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.mode;
+        savePrefs();
+        resetTest();
+      });
+    });
+
+    document.querySelectorAll('#time-group .cfg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.time;
+        if (val === 'custom') {
+          document.getElementById('custom-min-input').value = Math.floor(state.duration / 60);
+          document.getElementById('custom-sec-input').value = state.duration % 60;
+          document.getElementById('custom-modal').classList.add('open');
+          document.getElementById('custom-min-input').focus();
+          return;
+        }
+        document.querySelectorAll('#time-group .cfg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('btn-custom-time').textContent = 'custom';
+        state.duration = parseInt(val, 10);
+        savePrefs();
+        resetTest();
+      });
+    });
+
+    document.getElementById('cancel-custom').addEventListener('click', () => {
+      document.getElementById('custom-modal').classList.remove('open');
+      focusInput();
+    });
+
+    document.getElementById('apply-custom').addEventListener('click', () => {
+      const mins = parseInt(document.getElementById('custom-min-input').value, 10) || 0;
+      const secs = parseInt(document.getElementById('custom-sec-input').value, 10) || 0;
+      const totalSeconds = (mins * 60) + secs;
+
+      if (totalSeconds >= 5 && totalSeconds <= 3600) {
+        state.duration = totalSeconds;
+        savePrefs();
+        syncToolbarWithState();
+        document.getElementById('custom-modal').classList.remove('open');
+        resetTest();
+      }
+    });
+
+    document.getElementById('restart-btn').addEventListener('click', resetTest);
+    document.getElementById('next-test-btn').addEventListener('click', resetTest);
+
+    window.addEventListener('resize', updateCaretPosition);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => updateCaretPosition());
+    }
+
+    syncToolbarWithState();
+    resetTest();
+  </script>
+</body>
+</html>
