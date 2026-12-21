@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>StenoType — SSC Hindi Typing Master</title>
+  <title>HindiType — SSC Hindi Typing Master</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -408,7 +408,7 @@
 
   <header>
     <div class="logo">
-      ⌨️ Steno<span>Type</span>
+      ⌨️ Hindi<span>Type</span>
       <span class="badge" id="word-count-badge">1000 Hindi Heavy Words</span>
     </div>
     <div class="header-right">
@@ -537,7 +537,7 @@
 
   <script>
     // ==========================================
-    // 1. INITIAL 1000 HEAVY HINDI WORDS (SSC STENOGRAPHER LEVEL)
+    // 1. INITIAL 1000 HEAVY HINDI WORDS (SSC LEVEL)
     // ==========================================
     const INITIAL_HINDI_RAW = `
       अध्यक्ष महोदय सभापति उपसभापति संसद लोकसभा राज्यसभा विधानसभा विधानपरिषद मंत्रिमंडल प्रधानमंत्री राष्ट्रपति उपराष्ट्रपति राज्यपाल मुख्यमंत्री न्यायाधीश सर्वोच्च उच्चतम
@@ -652,9 +652,9 @@
     // ==========================================
     // 2. PERMANENT REPLACEMENT ENGINE & RAZORPAY SYNC UNLOCK
     // ==========================================
-    const ACTIVE_WORDS_KEY = 'stenotype_active_1000_words_v1';
-    const RETIRED_WORDS_KEY = 'stenotype_retired_words_blacklist_v1';
-    const SYNC_UNLOCK_KEY = 'stenotype_sync_premium_unlocked_v1';
+    const ACTIVE_WORDS_KEY = 'hinditype_active_1000_words_v1';
+    const RETIRED_WORDS_KEY = 'hinditype_retired_words_blacklist_v1';
+    const SYNC_UNLOCK_KEY = 'hinditype_sync_premium_unlocked_v1';
     const WORKER_URL = 'https://pay-verify.itstigxngz.workers.dev';
 
     let HINDI_WORDS = [];
@@ -778,7 +778,7 @@
           key: orderData.key_id,
           amount: orderData.amount,
           currency: 'INR',
-          name: 'StenoType',
+          name: 'HindiType',
           description: 'Unlock Sync 1000 Heavy Words (₹10)',
           order_id: orderData.order_id,
           handler: async function (response) {
@@ -923,7 +923,7 @@
       return `${minStr}:${secStr}`;
     }
 
-    const STORAGE_KEY = 'stenotype_hindi_only_prefs_v1';
+    const STORAGE_KEY = 'hinditype_hindi_only_prefs_v1';
 
     function loadSavedPrefs() {
       try {
